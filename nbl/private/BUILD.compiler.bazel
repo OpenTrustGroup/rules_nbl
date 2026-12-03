@@ -25,7 +25,7 @@ toolchain(
     ],
     target_compatible_with = [
         "@platforms//cpu:arm64",
-        "@io_bazel_rules_nbl//platforms:%{COMPILER_TARGET}%",
+        "@io_bazel_rules_nbl//platforms:%{PLATFORM}%",
     ],
     toolchain = ":%{COMPILER_TARGET}%-impl",
     toolchain_type = "@bazel_tools//tools/cpp:toolchain_type",

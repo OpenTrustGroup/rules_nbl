@@ -120,21 +120,35 @@ def _assert_eq(a, b):
     if a != b:
         fail("{} != {}".format(a, b))
 
+# The platform (//platforms) a compiler target builds for. A GCC is named
+# by its triple, which may name a vendor: Arm's GNU Toolchain is
+# aarch64-none-linux-gnu, Linaro's GCC aarch64-linux-gnu, and both build
+# for aarch64-linux-gnu.
+_PLATFORMS = {
+    "aarch64-none-linux-gnu": "aarch64-linux-gnu",
+}
+
+def _platform(cc_target):
+    return _PLATFORMS.get(cc_target, cc_target)
+
 def _gen_cc_config(ctx, cc_target, cc_path, gcc_path, sysroot_path):
     cc_type = _detect_compiler_type(ctx, cc_path)
     cc_version = _detect_compiler_version(ctx, cc_path)
-    sysroot_version = _detect_sysroot_version(ctx, sysroot_path)
 
     # HACK: see _nbl_wrap_toolchain docs for detail.
     if gcc_path == "":
-        _assert_eq(cc_target, "aarch64-linux-gnu")
+        _assert_eq(_platform(cc_target), "aarch64-linux-gnu")
         _assert_eq(cc_type, "clang")
         gcc_path = sysroot_path
         sysroot_path = "{}/{}".format(gcc_path, cc_target)
 
+    # (after the HACK: the C++ headers of a GCC toolchain are under
+    # <toolchain>/<target>/include/c++/<version>)
+    sysroot_version = _detect_sysroot_version(ctx, sysroot_path)
+
     ctx.template(
         "cc_config-{}.bzl".format(cc_target),
-        Label("@io_bazel_rules_nbl//nbl/private:cc_config_{}_{}_{}.bzl.tpl".format(cc_type, cc_version, cc_target)),
+        Label("@io_bazel_rules_nbl//nbl/private:cc_config_{}_{}_{}.bzl.tpl".format(cc_type, cc_version, _platform(cc_target))),
         substitutions = {
             "%{COMPILER_TARGET}%": cc_target,
             "%{COMPILER_PATH}%": str(ctx.path(cc_path)),
@@ -151,6 +165,7 @@ def _wrap_build_file(ctx, cc_target, cc_path, sysroot_path):
         Label("@io_bazel_rules_nbl//nbl/private:BUILD.compiler.bazel"),
         substitutions = {
             "%{COMPILER_TARGET}%": cc_target,
+            "%{PLATFORM}%": _platform(cc_target),
         },
     )
     _gen_cc_config(ctx, cc_target, cc_path, "", sysroot_path)

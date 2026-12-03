@@ -124,7 +124,7 @@ def _impl(ctx):
                 flag_groups = [
                     flag_group(
                         flags = [
-                            "--target=aarch64-linux-gnu",
+                            "--target=%{COMPILER_TARGET}%",
                             "--sysroot=%{SYSROOT_PATH}%/libc",
                             "--gcc-toolchain=%{GCC_TOOLCHAIN_PATH}%",
                         ],
@@ -186,7 +186,7 @@ def _impl(ctx):
                     flag_group(
                         flags = [
                             "-no-canonical-prefixes",
-                            "--target=aarch64-linux-gnu",
+                            "--target=%{COMPILER_TARGET}%",
                             "--sysroot=%{SYSROOT_PATH}%/libc",
                             "--gcc-toolchain=%{GCC_TOOLCHAIN_PATH}%",
                         ],
